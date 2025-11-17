@@ -1,5 +1,6 @@
 <?php
 session_start();
+include(__DIR__ . "/config/conexion.php");
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -56,6 +57,43 @@ session_start();
             color: var(--marfil);
             overflow: hidden;
         }
+        /* 🔒 Botón responsivo de Cerrar Sesión */
+        .cerrar-sesion-btn i {
+        font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+        .cerrar-sesion-btn span {
+            display: none; /* Oculta el texto en móviles */
+        }
+        .cerrar-sesion-btn {
+            padding: 0.5rem 0.7rem; /* más compacto */
+            border-radius: 50%; /* circular */
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cerrar-sesion-btn i {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        }
+
+        .btn-gold {
+            background: var(--dorado);
+            color: #000;
+            border-radius: 999px;
+            padding: .6rem 1.2rem;
+            font-weight: 600;
+            transition: 0.3s;
+            }
+            .btn-gold:hover {
+            background: #b8964d;
+            transform: translateY(-2px);
+            }
+
         .hero h1 {
             font-family: 'Playfair Display', serif;
             font-size: clamp(2.5rem, 5vw, 4rem);
@@ -122,8 +160,12 @@ session_start();
                 </ul>
             </div>
         </div>
+        <div class="ms-3">
+            <a href="logout.php" class="btn btn-gold btn-sm">
+                <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+            </a>
+        </div>
     </nav>
-
     <!-- HERO -->
     <header class="hero">
         <div class="container">
@@ -183,7 +225,7 @@ session_start();
         <div class="container text-center">
             <h2 class="section-title mb-4">Genera tu cita</h2>
             <p class="text-secondary mb-4">Selecciona tu barbero y genera un código QR único para confirmar tu cita al instante.</p>
-            <a href="cita.php" class="btn btn-gold"><i class="bi bi-qr-code"></i> Generar cita</a>
+            <a href="citas/cita.php" class="btn btn-gold"><i class="bi bi-qr-code"></i> Generar cita</a>
         </div>
     </section>
 

@@ -1,5 +1,13 @@
 <?php
 session_start();
+if (isset($_SESSION["user_role"])) {
+  // Si ya está logueado, lo mandamos a su panel correspondiente
+  switch ($_SESSION["user_role"]) {
+    case "admin": header("Location: adm/panel_admin.php"); exit;
+    case "barbero": header("Location: panel_barbero.php"); exit;
+    case "cliente": header("Location: index.php"); exit;
+  }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -11,12 +19,7 @@ session_start();
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --negro: #0c0c0c;
-      --carbon: #151515;
-      --marfil: #f8f5ef;
-      --dorado: #c6a867;
-    }
+    :root { --negro:#0c0c0c; --marfil:#f8f5ef; --dorado:#c6a867; }
     body {
       background: var(--negro);
       color: var(--marfil);
@@ -37,14 +40,8 @@ session_start();
       box-shadow: 0 0 25px rgba(198,168,103,.1);
       animation: fadeIn 1s ease;
     }
-    .login-box h2 {
-      font-family: 'Playfair Display', serif;
-      color: var(--marfil);
-      margin-bottom: 1rem;
-    }
-    .login-box h2 span {
-      color: var(--dorado);
-    }
+    .login-box h2 { font-family:'Playfair Display',serif; margin-bottom:1rem; }
+    .login-box h2 span { color: var(--dorado); }
     .form-control {
       background: #1a1a1a;
       border: 1px solid rgba(198,168,103,.2);
@@ -65,19 +62,10 @@ session_start();
       transition: 0.3s;
       width: 100%;
     }
-    .btn-gold:hover {
-      background: #b8964d;
-      transform: translateY(-2px);
-    }
-    a {
-      color: var(--dorado);
-      text-decoration: none;
-    }
+    .btn-gold:hover { background: #b8964d; transform: translateY(-2px); }
+    a { color: var(--dorado); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(30px);} to {opacity:1; transform:translateY(0);} }
   </style>
 </head>
 <body>
@@ -87,8 +75,8 @@ session_start();
 
     <form method="POST" action="procesar_login.php">
       <div class="mb-3 text-start">
-        <label for="usuario" class="form-label text-light">Usuario</label>
-        <input type="text" id="usuario" name="usuario" class="form-control" required>
+        <label for="email" class="form-label text-light">Correo electrónico</label>
+        <input type="email" id="email" name="email" class="form-control" required>
       </div>
       <div class="mb-3 text-start">
         <label for="password" class="form-label text-light">Contraseña</label>

@@ -1,5 +1,88 @@
 <?php
+include(__DIR__ . "/config/conexion.php");
 session_start();
+
+// Si ya hay sesión iniciada, redirigir segun el rol
+if (isset($_SESSION["user_role"])) {
+  switch ($_SESSION["user_role"]) {
+    case "admin": header("Location: panel_admin.php"); exit;
+    case "barbero": header("Location: panel_barbero.php"); exit;
+    case "cliente": header("Location: index.php"); exit;
+  }
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+  $nombre = trim($_POST["nombre"]);
+  $telefono = trim($_POST["usuario"]); // Usamos tu campo 'usuario' como teléfono
+  $email = trim($_POST["email"]);
+  $rol = trim($_POST["rol"]);
+  $password = $_POST["password"];
+  $confirmar = $_POST["confirmar"];
+
+  // Validaciones
+  if ($password !== $confirmar) {
+    echo "<script>alert('⚠️ Las contraseñas no coinciden.'); window.location.href='register.php';</script>";
+    exit;
+  }
+
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    echo "<script>alert('⚠️ Correo electrónico no válido.'); window.location.href='register.php';</script>";
+    exit;
+  }
+
+  // Verificar si ya existe el correo o teléfono
+  $stmt = $conn->prepare("SELECT id FROM users WHERE email = ? OR phone = ?");
+  $stmt->bind_param("ss", $email, $telefono);
+  $stmt->execute();
+  $result = $stmt->get_result();
+  if ($result->num_rows > 0) {
+    echo "<script>alert('⚠️ Ya existe una cuenta con ese correo o teléfono.'); window.location.href='register.php';</script>";
+    exit;
+  }
+
+  // Encriptar la contraseña
+  $password_hash = password_hash($password, PASSWORD_DEFAULT);
+
+  // Convertir el rol a minúsculas para coincidir con la base de datos
+ $rol = strtolower($rol);
+
+
+
+  // Activar el usuario por defecto
+  $is_active_user = 1;
+
+  // Insertar usuario en tabla users
+  $stmt = $conn->prepare("
+    INSERT INTO users (full_name, email, phone, password_hash, role, is_active, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, NOW())
+  ");
+  $stmt->bind_param("sssssi", $nombre, $email, $telefono, $password_hash, $rol, $is_active_user);
+
+  if ($stmt->execute()) {
+      $user_id = $stmt->insert_id;
+
+      // Si es barbero, creamos su registro en la tabla barbers
+      if ($rol === "barbero") {
+          $bio = "Nuevo barbero disponible en BarberConnect.";
+          $is_active_barber = 1;
+
+          $stmt_barber = $conn->prepare("
+            INSERT INTO barbers (user_id, bio, is_active)
+            VALUES (?, ?, ?)
+          ");
+          $stmt_barber->bind_param("isi", $user_id, $bio, $is_active_barber);
+          $stmt_barber->execute();
+          $stmt_barber->close();
+      }
+
+      echo "<script>alert('✅ Registro exitoso. Ahora puedes iniciar sesión.'); window.location.href='Login.php';</script>";
+  } else {
+      echo "<script>alert('❌ Error al registrar el usuario. Inténtalo nuevamente.'); window.location.href='register.php';</script>";
+  }
+
+  $stmt->close();
+
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -85,13 +168,13 @@ session_start();
     <h2><i class="bi bi-scissors"></i> Barber<span>Connect</span></h2>
     <p class="text-secondary mb-4">Crea tu cuenta y comienza a conectar con los mejores barberos.</p>
 
-    <form method="POST" action="procesar_registro.php">
+    <form method="POST" action="register.php">
       <div class="mb-3 text-start">
         <label for="nombre" class="form-label text-light">Nombre completo</label>
         <input type="text" id="nombre" name="nombre" class="form-control" required>
       </div>
       <div class="mb-3 text-start">
-        <label for="usuario" class="form-label text-light">Usuario</label>
+        <label for="usuario" class="form-label text-light">Teléfono</label>
         <input type="text" id="usuario" name="usuario" class="form-control" required>
       </div>
       <div class="mb-3 text-start">
@@ -119,7 +202,7 @@ session_start();
     </form>
 
     <p class="mt-4 text-secondary small">
-      ¿Ya tienes cuenta? <a href="login.php">Inicia sesión aquí</a>
+      ¿Ya tienes cuenta? <a href="Login.php">Inicia sesión aquí</a>
     </p>
   </div>
 
